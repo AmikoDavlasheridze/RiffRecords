@@ -1,37 +1,73 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using RiffRecords.Domain.Exceptions;
 
 namespace RiffRecords.Domain.Entities.Band
 {
     public class Vinyl
     {
-        public int VinylId { get; set; }
-        public string AlbumTitle { get; set; } = string.Empty;
-        public decimal Price { get; set; }
-        public int ReleaseYear { get; set; }
-        public string Image { get; set; } = string.Empty;
+        private readonly List<Track> _tracks = [];
+
+        public int VinylId { get; private set; }
+        public string AlbumTitle { get; private set; } = string.Empty;
+        public decimal Price { get; private set; }
+        public int ReleaseYear { get; private set; }
+        public string Image { get; private set; } = string.Empty;
         public int Stock { get; private set; }
-        public string? Description { get; set; }
-        public string? Label { get; set; }
-        public int? RuntimeSeconds { get; set; }
+        public string? Description { get; private set; }
+        public string? Label { get; private set; }
+        public int? RuntimeSeconds { get; private set; }
 
         // Concurrency token: two orders taking the last copy at once -> the second save fails (409).
         public byte[] RowVersion { get; private set; } = [];
 
-        public int BandId { get; set; }
-        public Band Band { get; set; }
-        public ICollection<Track> Tracks { get; set; } = new List<Track>();
+        public int BandId { get; private set; }
+        public Band Band { get; private set; } = null!;
+        public IReadOnlyCollection<Track> Tracks => _tracks.AsReadOnly();
+
+        private Vinyl() { }
+
+        public void SetDetails(string? description, string? label, int? runtimeSeconds)
+        {
+            var trimmedDescription = string.IsNullOrWhiteSpace(description) ? null : description.Trim();
+            if (trimmedDescription?.Length > 1000)
+                throw new DomainValidationException("Description Can Not Exceed 1000 Characters");
+
+            var trimmedLabel = string.IsNullOrWhiteSpace(label) ? null : label.Trim();
+            if (trimmedLabel?.Length > 100)
+                throw new DomainValidationException("Label cannot exceed 100 characters");
+
+            if (runtimeSeconds is <= 0)
+                throw new DomainValidationException("Runtime must be positive");
+
+            Description = trimmedDescription;
+            Label = trimmedLabel;
+            RuntimeSeconds = runtimeSeconds;
+        }
 
         public void AddTrack(int trackNumber, string name, int? durationSeconds, bool isFamous)
         {
-            if (isFamous && Tracks.Any(t => t.IsFamous))
-                throw new InvalidOperationException("An album can only have one famous track");
+            if (trackNumber <= 0)
+                throw new DomainValidationException("Track number must be positive");
 
-            Tracks.Add(new Track
+            if (string.IsNullOrWhiteSpace(name))
+                throw new DomainValidationException("Track name cannot be blank");
+
+            var trimmedName = name.Trim();
+            if (trimmedName.Length > 100)
+                throw new DomainValidationException("Track name cannot exceed 100 characters");
+
+            if (durationSeconds is <= 0)
+                throw new DomainValidationException("Track duration must be positive");
+
+            if(_tracks.Any(t =>  t.TrackNumber == trackNumber))
+                throw new ConflictException($"Track number {trackNumber} already exists on this album");
+
+            if (isFamous && _tracks.Any(t => t.IsFamous))
+                throw new ConflictException("An album can only have one famous track");
+
+            _tracks.Add(new Track
             {
                 TrackNumber = trackNumber,
-                TrackName = name,
+                TrackName = trimmedName,
                 DurationSeconds = durationSeconds,
                 IsFamous = isFamous
             });
@@ -40,9 +76,9 @@ namespace RiffRecords.Domain.Entities.Band
         public void DecreaseStock(int quantity)
         {
             if (quantity <= 0)
-                throw new ArgumentException("Quantity Must Be Positive");
+                throw new DomainValidationException("Quantity Must Be Positive");
             if (quantity > Stock)
-                throw new InvalidOperationException("Not Enough Stock");
+                throw new ConflictException("Not Enough Stock");
 
             Stock -= quantity;
         }
@@ -50,24 +86,36 @@ namespace RiffRecords.Domain.Entities.Band
         public void IncreaseStock(int quantity)
         {
             if (quantity <= 0)
-                throw new ArgumentException("Quantity must be positive");
+                throw new DomainValidationException("Quantity must be positive");
             Stock += quantity;
         }
 
-        public Vinyl(string albumTitle, decimal price, int releaseYear, string image, int bandId, int Stock)
+        
+
+        public Vinyl(string albumTitle, decimal price, int releaseYear, string image, int bandId, int stock)
         {
-            if (Stock < 0)
-                throw new ArgumentException("Quantity must be positive");
+            if (string.IsNullOrWhiteSpace(albumTitle))           
+                throw new DomainValidationException("Album title cannot be blank");
+
+            var trimmedTitle = albumTitle.Trim();                
+            if (trimmedTitle.Length > 200)                       
+                throw new DomainValidationException("Album title cannot exceed 200 characters");
+
+            if (string.IsNullOrWhiteSpace(image))                
+                throw new DomainValidationException("Image cannot be blank");
+
+            if (stock < 0)
+                throw new DomainValidationException("Quantity must be positive");
 
             if (price < 0)
-                throw new ArgumentException("Price must be positive.");
+                throw new DomainValidationException("Price must be positive.");
 
-            this.Stock = Stock;
+            this.Stock = stock;
             ReleaseYear = releaseYear;
-            Image = image;
+            Image = image.Trim();
             BandId = bandId;
             Price = price;
-            AlbumTitle = albumTitle;
+            AlbumTitle = trimmedTitle;
         }
     }
 }
