@@ -34,7 +34,7 @@ namespace RiffRecords.Application.Services
             if (user.Role != UserRole.Admin)
                 user.PromoteToAdmin();
 
-            await _unitOfWork.SaveChangesAsync();
+            await _unitOfWork.SaveChangesAsync(ct);
         }
     }
 }

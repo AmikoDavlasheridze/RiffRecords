@@ -2,9 +2,7 @@
 using RiffRecords.Application.Abstractions.serviceAbstractions;
 using RiffRecords.Application.Dtos;
 using RiffRecords.Domain.Entities.Band;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using RiffRecords.Domain.Exceptions;
 
 namespace RiffRecords.Application.Services
 {
@@ -28,7 +26,7 @@ namespace RiffRecords.Application.Services
                 );
             
             if (await _bandRepository.SlugExistsAsync(band.Slug))          
-                throw new InvalidOperationException($"A band named '{dto.BandName}' already exists.");
+                throw new ConflictException($"A band named '{dto.BandName}' already exists.");
 
 
             await _bandRepository.AddAsync(band);
@@ -49,7 +47,7 @@ namespace RiffRecords.Application.Services
             var band = await _bandRepository.GetBandByIdAsync(bandId);
 
             if (band == null)
-                throw new KeyNotFoundException($"A Band with the ID of {bandId} does not exist");
+                throw new NotFoundException($"A Band with the ID of {bandId} does not exist");
 
             _bandRepository.Delete(band);
 
@@ -119,12 +117,12 @@ namespace RiffRecords.Application.Services
             var band = await _bandRepository.GetBandByIdAsync(bandId);
 
             if (band == null)
-                throw new KeyNotFoundException($"A Band with the ID of {bandId} does not exist");
+                throw new NotFoundException($"A Band with the ID of {bandId} does not exist");
 
             band.UpdateDetails(dto.BandName, dto.Genre, dto.BandPicture);
 
             if (await _bandRepository.SlugExistsAsync(band.Slug, bandId))  
-                throw new InvalidOperationException($"A band named '{dto.BandName}' already exists.");
+                throw new ConflictException($"A band named '{dto.BandName}' already exists.");
 
             await _unitOfWork.SaveChangesAsync();
 

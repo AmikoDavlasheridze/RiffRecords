@@ -43,12 +43,8 @@ namespace RiffRecords.Infrastructure.Persistence.Seed
 
                 foreach (var v in item.Vinyls)
                 {
-                    var vinyl = new Vinyl(v.AlbumTitle, v.Price, v.ReleaseYear, v.Image, 0, v.Stock)
-                    {
-                        Description = v.Description,
-                        Label = v.Label,
-                        RuntimeSeconds = v.RuntimeSeconds
-                    };
+                    var vinyl = new Vinyl(v.AlbumTitle, v.Price, v.ReleaseYear, v.Image, 0, v.Stock); 
+                    vinyl.SetDetails(v.Description, v.Label, v.RuntimeSeconds);                      
 
                     // AddTrack enforces the one-famous-track-per-album rule.
                     foreach (var t in (v.Tracks ?? []).OrderBy(t => t.Number))

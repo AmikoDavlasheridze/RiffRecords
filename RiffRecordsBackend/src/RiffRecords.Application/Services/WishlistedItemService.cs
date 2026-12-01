@@ -2,6 +2,7 @@
 using RiffRecords.Application.Abstractions.serviceAbstractions;
 using RiffRecords.Application.Dtos;
 using RiffRecords.Domain.Entities.User;
+using RiffRecords.Domain.Exceptions;
 
 namespace RiffRecords.Application.Services
 {
@@ -21,10 +22,10 @@ namespace RiffRecords.Application.Services
         public async Task<WishlistedItemDto> AddAnItemAsync(int userId, AddWishlistItemDto dto)
         {
             if (await _vinylRepository.GetByIdAsync(dto.VinylId) == null)
-                throw new KeyNotFoundException($"Vinyl {dto.VinylId} was not found");
+                throw new NotFoundException($"Vinyl {dto.VinylId} was not found");
 
             if (await _repository.GetByUserAndVinylAsync(userId, dto.VinylId) != null)
-                throw new InvalidOperationException("This vinyl is already in the wishlist");
+                throw new ConflictException("This vinyl is already in the wishlist");
 
             var item = new WishlistedItem { UserId = userId, VinylId = dto.VinylId };
 
@@ -49,7 +50,7 @@ namespace RiffRecords.Application.Services
             var item = await _repository.GetWishlistByIdAsync(wishlistedItemId);
 
             if (item == null || item.UserId != userId)
-                throw new KeyNotFoundException($"Wishlisted item {wishlistedItemId} was not found");
+                throw new NotFoundException($"Wishlisted item {wishlistedItemId} was not found");
 
             _repository.Remove(item);
             await _unitOfWork.SaveChangesAsync();

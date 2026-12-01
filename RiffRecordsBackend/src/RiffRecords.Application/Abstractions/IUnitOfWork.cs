@@ -6,6 +6,6 @@ namespace RiffRecords.Application.Abstractions
 {
     public interface IUnitOfWork
     {
-        Task<int> SaveChangesAsync();
+        Task<int> SaveChangesAsync(CancellationToken ct = default);
     }
 }

@@ -1,10 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-using RiffRecords.Application.Abstractions;
-using RiffRecords.Application.Dtos;
+﻿using RiffRecords.Application.Abstractions;
 using RiffRecords.Application.Abstractions.serviceAbstractions;
+using RiffRecords.Application.Dtos;
 using RiffRecords.Domain.Entities.Band;
+using RiffRecords.Domain.Exceptions;
 
 namespace RiffRecords.Application.Services
 {
@@ -12,15 +10,22 @@ namespace RiffRecords.Application.Services
     {
         private readonly IVinylRepository _vinylRepository;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly IBandRepository _bandRepository;
 
-        public VinylService(IVinylRepository vinylRepository, IUnitOfWork unitOfWork)
+        public VinylService(IVinylRepository vinylRepository, IUnitOfWork unitOfWork, IBandRepository bandRepository)
         {
             _vinylRepository = vinylRepository;
             _unitOfWork = unitOfWork;
+            _bandRepository = bandRepository;
         }
 
         public async Task<VinylDto> CreateAsync(CreateVinylDto dto)
         {
+            var band = await _bandRepository.GetBandByIdAsync(dto.BandId); 
+            if (band == null)                                              
+                throw new NotFoundException($"Band with id {dto.BandId} was not found");
+
+
             var vinyl = new Vinyl(
                 dto.AlbumTitle,
                 dto.Price,
@@ -40,7 +45,7 @@ namespace RiffRecords.Application.Services
                     vinyl.Image,
                     vinyl.Stock,
                     vinyl.BandId,
-                    string.Empty
+                    band.BandName
                     );
         }
 
@@ -49,7 +54,7 @@ namespace RiffRecords.Application.Services
             var vinyl = await _vinylRepository.GetByIdAsync(vinylId);
 
             if (vinyl == null)
-                throw new KeyNotFoundException($"Vinyl with id {vinylId} was not found");
+                throw new NotFoundException($"Vinyl with id {vinylId} was not found");
 
             vinyl.DecreaseStock(quantity);
 
@@ -100,7 +105,7 @@ namespace RiffRecords.Application.Services
             var vinyl = await _vinylRepository.GetByIdAsync(vinylId);
 
             if (vinyl == null)
-                throw new KeyNotFoundException($"Vinyl with id {vinylId} was not found");
+                throw new NotFoundException($"Vinyl with id {vinylId} was not found");
 
             vinyl.IncreaseStock(quantity);
 

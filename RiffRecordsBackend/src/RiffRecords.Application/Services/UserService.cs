@@ -2,9 +2,8 @@
 using RiffRecords.Application.Abstractions;
 using RiffRecords.Application.Dtos;
 using RiffRecords.Domain.Entities.User;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using RiffRecords.Domain.Exceptions;
+
 
 namespace RiffRecords.Application.Services
 {
@@ -25,8 +24,9 @@ namespace RiffRecords.Application.Services
         {
             var existing = await _userRepository.GetByEmailAsync(dto.Email);
             if (existing != null)
-                throw new InvalidOperationException("Email is already registered");
-
+                throw new ConflictException("Email is already registered");
+            if (string.IsNullOrWhiteSpace(dto.Password))
+                throw new DomainValidationException("Password cannot be blank");
             var passwordHash =  _passwordHash.Hash(dto.Password);
             var user = new User(dto.Email, dto.Username, passwordHash);
 
