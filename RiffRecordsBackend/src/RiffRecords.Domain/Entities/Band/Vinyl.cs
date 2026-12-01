@@ -16,6 +16,9 @@ namespace RiffRecords.Domain.Entities.Band
         public string? Label { get; set; }
         public int? RuntimeSeconds { get; set; }
 
+        // Concurrency token: two orders taking the last copy at once -> the second save fails (409).
+        public byte[] RowVersion { get; private set; } = [];
+
         public int BandId { get; set; }
         public Band Band { get; set; }
         public ICollection<Track> Tracks { get; set; } = new List<Track>();
@@ -39,7 +42,7 @@ namespace RiffRecords.Domain.Entities.Band
             if (quantity <= 0)
                 throw new ArgumentException("Quantity Must Be Positive");
             if (quantity > Stock)
-                throw new ArgumentException("Not Enough Stock");
+                throw new InvalidOperationException("Not Enough Stock");
 
             Stock -= quantity;
         }

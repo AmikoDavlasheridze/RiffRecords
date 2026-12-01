@@ -2,7 +2,7 @@
 
 
 ### 1. Public read, expect 200
-GET {{host}}/api/band
+GET {{host}}/api/band/1
 
 ### 2. Admin endpoint without a token, expect 401
 POST {{host}}/api/band
