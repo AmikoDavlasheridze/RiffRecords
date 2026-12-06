@@ -43,7 +43,7 @@ docker compose up -d --build
 | Variable | What it is |
 |---|---|
 | `MSSQL_SA_PASSWORD` | SQL Server `sa` password (8+ chars, 3 of upper/lower/digit/symbol, no `;`) |
-| `JWT_SIGNING_KEY` | Base64 of 32 random bytes. PowerShell: `[Convert]::ToBase64String((1..32 \| % { Get-Random -Max 256 }))` |
+| `JWT_SIGNING_KEY` | Base64 of 32 random bytes. PowerShell: `[Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))` |
 | `ADMIN_EMAIL`, `ADMIN_USERNAME`, `ADMIN_PASSWORD` | The admin account created on startup |
 
 On startup the API applies migrations, seeds the catalog (6 bands, 18 albums with full tracklists) and creates the admin user if it doesn't exist.
@@ -100,7 +100,7 @@ The catalog is seeded automatically in Development. Serve `RiffRecordsUI/` on po
 | POST | `/api/wishlist` | Logged in |
 | DELETE | `/api/wishlist/{id}` | Logged in |
 
-Send the token as `Authorization: Bearer <token>`. Duplicates (an email or username already registered, an existing band name, an already wishlisted vinyl) return `409 Conflict`.
+Send the token as `Authorization: Bearer <token>`. Duplicates (an email already registered, an existing band name, an already wishlisted vinyl) return `409 Conflict` as RFC 9457 `ProblemDetails`.
 
 ## Storefront
 

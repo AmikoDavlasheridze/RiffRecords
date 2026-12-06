@@ -10,7 +10,7 @@ Content-Type: application/json
 
 { "genre": "Metal", "bandName": "Test Band", "bandPicture": "x.jpg" }
 
-### 3. Register a normal user, exp              ect 201 (409 once duplicates are handled; 500 for now if you rerun it)
+### 3. Register a normal user, expect 201(409 on rerun)
 POST {{host}}/api/user/register
 Content-Type: application/json
 
@@ -91,3 +91,17 @@ GET {{host}}/api/band/1
 
 ### 16. Unknown band, expect 404
 GET {{host}}/api/band/99999
+
+### 17. Blank band name, expect 400 (validation_error)
+POST {{host}}/api/band
+Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
+Content-Type: application/json
+
+{ "genre": "Metal", "bandName": "   ", "bandPicture": "x.jpg" }
+
+### 18. Create vinyl for unknown band, expect 404 (not_found)
+POST {{host}}/api/vinyls
+Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
+Content-Type: application/json
+
+{ "albumTitle": "Ghost Album", "price": 29.99, "releaseYear": 2000, "image": "x.jpg", "bandId": 99999, "initialStock": 2 }
