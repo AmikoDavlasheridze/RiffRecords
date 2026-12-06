@@ -50,6 +50,17 @@ namespace RiffRecords.Infrastructure.Repositories
                 .FirstOrDefaultAsync(v => v.VinylId == id);
         }
 
+        public async Task<List<Vinyl>> GetByIdsAsync(IEnumerable<int> ids, CancellationToken ct = default)
+        {
+            var idList = ids.Distinct().ToList();
+            if (idList.Count == 0)
+                return [];
+
+            return await _context.Vinyls
+                .Where(v => idList.Contains(v.VinylId))
+                .ToListAsync(ct);
+        }
+
         public void Update(Vinyl vinyl)
         {
             _context.Vinyls.Update(vinyl);

@@ -28,6 +28,7 @@ namespace RiffRecords.Infrastructure
             services.AddScoped<IWishlistedItemRepository, WishlistedItemRepository>();
             services.AddScoped<IUnitOfWork, UnitOfWork>();
             services.AddScoped<IPasswordHash, PasswordHasher>();
+            services.AddScoped<IOrderRepository, OrderRepository>();
 
             return services;
         }
