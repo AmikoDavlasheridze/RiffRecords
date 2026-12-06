@@ -38,51 +38,24 @@ namespace RiffRecords.Api.Controllers
         [HttpPost]
         public async Task<IActionResult> CreateAsync([FromBody] CreateBandDto dto)
         {
-            try
-            {
                 var band = await _bandService.CreateBandAsync(dto);
                 return CreatedAtAction(nameof(GetById), new { id = band.BandId }, band);
-            }
-            catch (InvalidOperationException ex)
-            {
-                return Conflict(ex.Message);
-            }
-
-
         }
 
         [Authorize(Roles = "Admin")]
         [HttpPut("{id:int}")]
         public async Task<IActionResult> UpdateBandAsync(int id, [FromBody] CreateBandDto dto)
         {
-            try
-            {
                 await _bandService.UpdateAsync(id, dto);
                 return NoContent();
-            }
-            catch (KeyNotFoundException)
-            {
-                return NotFound();
-            }
-            catch (InvalidOperationException ex)
-            {
-                return Conflict(ex.Message);
-            }
         }
 
         [Authorize(Roles = "Admin")]
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> DeleteBandAsync(int id)
         {
-            try
-            {
                 await _bandService.DeleteAsync(id);
                 return NoContent();
-            }
-            catch (KeyNotFoundException)
-            {
-                return NotFound();
-            }
         }
     }
 }

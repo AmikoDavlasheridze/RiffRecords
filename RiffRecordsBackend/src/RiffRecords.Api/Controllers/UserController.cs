@@ -34,15 +34,8 @@ namespace RiffRecords.Api.Controllers
         [HttpPost("register")]
         public async Task<IActionResult> Register([FromBody] RegisterUserDto dto)
         {
-            try
-            {
                 var user = await _userService.CreateNewUserAsync(dto);
                 return CreatedAtAction(nameof(Me), user);
-            }
-            catch (InvalidOperationException ex)
-            {
-                return Conflict(ex.Message);
-            }
         }
 
         [HttpPost("login")]
@@ -51,7 +44,10 @@ namespace RiffRecords.Api.Controllers
             var user = await _userService.LoginUserAsync(dto);
             if (user == null)
             {
-                return Unauthorized("password or email is incorrect");
+                return Problem(
+                    statusCode: StatusCodes.Status401Unauthorized,
+                    title: "Unauthorized",
+                    detail: "Email or password is incorrect");
             }
             var accessToken = _jwtTokenService.CreateToken(user);
 

@@ -48,19 +48,8 @@ namespace RiffRecords.Api.Controllers
         [HttpPost("{id}/increase-stock")]
         public async Task<IActionResult> IncreaseStock(int id, [FromQuery] int quantity)
         {
-            try
-            {
                 await _vinylService.IncreaseStockAsync(id, quantity);
                 return NoContent();
-            }
-            catch (KeyNotFoundException)
-            {
-                return NotFound();
-            }
-            catch (ArgumentException ex)
-            {
-                return BadRequest(ex.Message);
-            }
         }
     }
 }

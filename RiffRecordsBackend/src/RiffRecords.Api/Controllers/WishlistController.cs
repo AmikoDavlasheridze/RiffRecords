@@ -28,33 +28,15 @@ namespace RiffRecords.Api.Controllers
         [HttpPost]
         public async Task<IActionResult> Add([FromBody] AddWishlistItemDto dto)
         {
-            try
-            {
-                var item = await _wishlistService.AddAnItemAsync(User.GetUserId(), dto);
-                return CreatedAtAction(nameof(GetMine), item);
-            }
-            catch(KeyNotFoundException ex)
-            {
-                return NotFound(ex.Message);
-            }
-            catch(InvalidOperationException ex)
-            {
-                return Conflict(ex.Message);
-            }
+            var item = await _wishlistService.AddAnItemAsync(User.GetUserId(), dto);
+            return CreatedAtAction(nameof(GetMine), item);
         }
 
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> Remove(int id)
         {
-            try
-            {
-                await _wishlistService.RemoveItemAsync(User.GetUserId(), id);
-                return NoContent();
-            }
-            catch (KeyNotFoundException ex)
-            {
-                return NotFound();
-            }
+            await _wishlistService.RemoveItemAsync(User.GetUserId(), id);
+            return NoContent();
         }
     }
 }
