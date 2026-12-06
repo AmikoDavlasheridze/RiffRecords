@@ -235,6 +235,12 @@ namespace RiffRecords.Infrastructure.Migrations
                     b.Property<DateTime>("PlacedAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.Property<DateTime?>("ShippedAt")
                         .HasColumnType("datetime2");
 
@@ -254,7 +260,7 @@ namespace RiffRecords.Infrastructure.Migrations
 
                     b.HasIndex("Status");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId", "PlacedAt");
 
                     b.ToTable("Orders");
                 });
@@ -446,8 +452,7 @@ namespace RiffRecords.Infrastructure.Migrations
                 {
                     b.Navigation("Achievements");
 
-                    b.Navigation("Bio")
-                        .IsRequired();
+                    b.Navigation("Bio");
 
                     b.Navigation("Vinyls");
                 });

@@ -22,7 +22,7 @@ namespace RiffRecords.Infrastructure.Persistence.Configurations
                 .WithOne(t => t.Vinyl)
                 .HasForeignKey(t => t.VinylId);
 
+            builder.Navigation(v => v.Tracks).UsePropertyAccessMode(PropertyAccessMode.Field);
         }
-
     }
 }

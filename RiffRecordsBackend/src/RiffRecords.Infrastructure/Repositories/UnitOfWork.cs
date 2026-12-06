@@ -1,8 +1,7 @@
 ﻿using RiffRecords.Application.Abstractions;
 using RiffRecords.Infrastructure.Persistence;
-using System;
-using System.Collections.Generic;
-using System.Text;
+using Microsoft.EntityFrameworkCore;
+using RiffRecords.Domain.Exceptions;
 
 namespace RiffRecords.Infrastructure.Repositories
 {
@@ -15,9 +14,18 @@ namespace RiffRecords.Infrastructure.Repositories
             _context = context;
         }
 
-        public async Task<int> SaveChangesAsync()
+        public async Task<int> SaveChangesAsync(CancellationToken ct = default)
         {
-            return await _context.SaveChangesAsync();
+            try
+            {
+                return await _context.SaveChangesAsync(ct);
+            }
+            catch(DbUpdateConcurrencyException ex)
+            {
+                throw new ConcurrencyException(
+                    "The record was modified by another request. Please review and try again.",
+                    ex);
+            }
         }
     }
 }

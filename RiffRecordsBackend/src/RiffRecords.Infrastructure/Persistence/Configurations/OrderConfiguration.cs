@@ -19,6 +19,7 @@ namespace RiffRecords.Infrastructure.Persistence.Configurations
             builder.Property(o => o.City).IsRequired().HasMaxLength(100);
             builder.Property(o => o.Phone).IsRequired().HasMaxLength(20);
             builder.Property(o => o.Total).HasPrecision(10, 2);
+            builder.Property(o => o.RowVersion).IsRowVersion();
 
             // Deleting a user must not silently erase their order history.
             builder.HasOne<User>()
@@ -31,8 +32,13 @@ namespace RiffRecords.Infrastructure.Persistence.Configurations
                 .HasForeignKey(i => i.OrderId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            builder.Navigation(o => o.Items).UsePropertyAccessMode(PropertyAccessMode.Field);
+
             // Admin list filters by status.
             builder.HasIndex(o => o.Status);
+            builder.HasIndex(o => new {o.UserId, o.PlacedAt});
+
+
         }
     }
 }
