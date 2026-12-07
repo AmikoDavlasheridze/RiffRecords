@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RiffRecords — Admin Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+
+<!-- ==================== LOGIN GATE ==================== -->
+<section id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <div class="login-header">
+      <div class="brand">
+        <span class="disc" aria-hidden="true"></span>
+        <span>RIFFRECORDS</span>
+        <span class="admin-tag">ADMIN</span>
+      </div>
+      <p class="eyebrow">Operations &amp; Catalog Console</p>
+      <p>Sign in with your administrator account to manage orders, bands, and vinyl inventory.</p>
+    </div>
+
+    <div id="loginAlert" class="form-alert is-hidden" role="alert"></div>
+
+    <form id="loginForm" novalidate>
+      <div class="form-group">
+        <label for="loginEmail">Admin Email</label>
+        <input id="loginEmail" class="form-control" type="email" autocomplete="username" placeholder="admin@riffrecords.com" required>
+      </div>
+      <div class="form-group">
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" class="form-control" type="password" autocomplete="current-password" placeholder="••••••••" required>
+      </div>
+      <button id="loginSubmitBtn" type="submit" class="btn btn-primary btn-block">Sign In to Console</button>
+    </form>
+
+    <div class="login-footer">
+      <span id="loginApiTarget">API: http://localhost:5298</span>
+      <a id="loginStorefrontLink" href="http://localhost:5500" target="_blank" rel="noopener">Storefront ↗</a>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== ADMIN SHELL ==================== -->
+<div id="appShell" class="app-shell is-hidden">
+  <aside class="sidebar" aria-label="Admin navigation">
+    <div class="sidebar-brand">
+      <a href="#overview" class="brand" data-nav="overview">
+        <span class="disc" aria-hidden="true"></span>
+        <span>RIFFRECORDS</span>
+      </a>
+      <span class="admin-tag">ADMIN</span>
+    </div>
+
+    <nav class="sidebar-nav">
+      <button type="button" class="nav-item is-active" data-nav="overview">
+        <span>Overview</span>
+      </button>
+      <button type="button" class="nav-item" data-nav="orders">
+        <span>Orders</span>
+        <span id="navOrdersCount" class="nav-count is-gold">0</span>
+      </button>
+      <button type="button" class="nav-item" data-nav="bands">
+        <span>Bands</span>
+        <span id="navBandsCount" class="nav-count">0</span>
+      </button>
+      <button type="button" class="nav-item" data-nav="vinyls">
+        <span>Vinyls &amp; Stock</span>
+        <span id="navLowStockCount" class="nav-count">0</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <span id="sidebarApiLabel">API: localhost:5298</span>
+      <a id="sidebarStorefrontLink" href="http://localhost:5500" target="_blank" rel="noopener">Open Storefront ↗</a>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-title-group">
+        <h1 id="viewTitle">Overview</h1>
+        <span id="viewSubtitle" class="topbar-sub">Live store telemetry</span>
+      </div>
+      <div class="topbar-actions">
+        <span class="user-pill">
+          <span class="status-dot" aria-hidden="true"></span>
+          <strong id="adminUsername">Admin</strong>
+        </span>
+        <button id="refreshBtn" type="button" class="btn btn-ghost btn-sm">Refresh</button>
+        <button id="logoutBtn" type="button" class="btn btn-danger btn-sm">Sign Out</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- ===== OVERVIEW VIEW ===== -->
+      <section id="view-overview" class="view-section">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Active Revenue</span>
+            <span id="kpiRevenue" class="kpi-value is-gold">$0.00</span>
+            <span id="kpiRevenueMeta" class="kpi-meta">Non-cancelled orders</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Awaiting Action</span>
+            <span id="kpiPendingOrders" class="kpi-value">0</span>
+            <span id="kpiPendingMeta" class="kpi-meta">Placed &amp; In Transit</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Catalog Size</span>
+            <span id="kpiCatalog" class="kpi-value">0</span>
+            <span id="kpiCatalogMeta" class="kpi-meta">0 bands · 0 vinyls</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Low Stock Alerts</span>
+            <span id="kpiLowStock" class="kpi-value is-danger">0</span>
+            <span class="kpi-meta">Vinyls with ≤ 5 copies</span>
+          </div>
+        </div>
+
+        <div class="pipeline-strip" aria-label="Orders by status">
+          <button type="button" class="pipeline-cell" data-jump-status="Placed">
+            <span class="pill pill-placed">Placed</span>
+            <span id="pipePlaced" class="count">0</span>
+            <span class="text-muted">Ready to ship</span>
+          </button>
+          <button type="button" class="pipeline-cell" data-jump-status="InTransit">
+            <span class="pill pill-intransit">In Transit</span>
+            <span id="pipeInTransit" class="count">0</span>
+            <span class="text-muted">Out with courier</span>
+          </button>
+          <button type="button" class="pipeline-cell" data-jump-status="Delivered">
+            <span class="pill pill-delivered">Delivered</span>
+            <span id="pipeDelivered" class="count">0</span>
+            <span class="text-muted">Completed</span>
+          </button>
+          <button type="button" class="pipeline-cell" data-jump-status="Cancelled">
+            <span class="pill pill-cancelled">Cancelled</span>
+            <span id="pipeCancelled" class="count">0</span>
+            <span class="text-muted">Stock restored</span>
+          </button>
+        </div>
+
+        <div class="overview-columns">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Fulfillment Queue</h2>
+              <button type="button" class="panel-link" data-nav="orders">View all orders →</button>
+            </div>
+            <ul id="overviewQueueList" class="queue-list"></ul>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Low Stock Watchlist</h2>
+              <button type="button" class="panel-link" data-nav="vinyls">Manage stock →</button>
+            </div>
+            <ul id="overviewLowStockList" class="queue-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== ORDERS VIEW ===== -->
+      <section id="view-orders" class="view-section is-hidden">
+        <div class="toolbar">
+          <div id="orderStatusTabs" class="filter-tabs" role="tablist" aria-label="Filter orders by status">
+            <button type="button" class="filter-tab is-active" data-status="">All</button>
+            <button type="button" class="filter-tab" data-status="Placed">Placed</button>
+            <button type="button" class="filter-tab" data-status="InTransit">In Transit</button>
+            <button type="button" class="filter-tab" data-status="Delivered">Delivered</button>
+            <button type="button" class="filter-tab" data-status="Cancelled">Cancelled</button>
+          </div>
+          <div class="toolbar-controls">
+            <input id="orderSearchInput" class="search-input" type="search" placeholder="Search #ID, name, city, phone…">
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Order</th>
+                  <th>Customer</th>
+                  <th>Destination</th>
+                  <th>Items</th>
+                  <th>Total</th>
+                  <th>Status</th>
+                  <th>Placed</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== BANDS VIEW ===== -->
+      <section id="view-bands" class="view-section is-hidden">
+        <div class="toolbar">
+          <div class="toolbar-controls">
+            <input id="bandSearchInput" class="search-input" type="search" placeholder="Search band or genre…">
+          </div>
+          <button id="newBandBtn" type="button" class="btn btn-primary btn-sm">+ New Band</button>
+        </div>
+        <div id="bandsGrid" class="cards-grid"></div>
+      </section>
+
+      <!-- ===== VINYLS & STOCK VIEW ===== -->
+      <section id="view-vinyls" class="view-section is-hidden">
+        <div class="toolbar">
+          <div class="toolbar-controls">
+            <input id="vinylSearchInput" class="search-input" type="search" placeholder="Search album or band…">
+            <select id="vinylBandFilter" class="select-input" aria-label="Filter by band">
+              <option value="">All Bands</option>
+            </select>
+            <select id="vinylStockFilter" class="select-input" aria-label="Filter by stock">
+              <option value="">All Stock Levels</option>
+              <option value="low">Low Stock (≤ 5)</option>
+              <option value="out">Out of Stock (0)</option>
+            </select>
+          </div>
+          <button id="newVinylBtn" type="button" class="btn btn-primary btn-sm">+ New Vinyl</button>
+        </div>
+
+        <div class="panel">
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Album</th>
+                  <th>Band</th>
+                  <th>Year</th>
+                  <th>Price</th>
+                  <th>Stock</th>
+                  <th>Quick Restock</th>
+                </tr>
+              </thead>
+              <tbody id="vinylsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- ==================== ORDER DETAIL DRAWER ==================== -->
+<div id="drawerBackdrop" class="backdrop is-hidden"></div>
+<aside id="orderDrawer" class="drawer is-hidden" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+  <div class="drawer-head">
+    <div>
+      <h2 id="drawerTitle">Order #—</h2>
+      <span id="drawerStatusPill" class="pill pill-placed">Placed</span>
+    </div>
+    <button id="closeDrawerBtn" type="button" class="btn btn-ghost btn-sm" aria-label="Close order details">Close</button>
+  </div>
+  <div class="drawer-body">
+    <dl id="drawerShipping" class="detail-grid"></dl>
+
+    <div>
+      <h3 class="kpi-label" style="margin-bottom: 10px;">Status Timeline</h3>
+      <ul id="drawerTimeline" class="timeline"></ul>
+    </div>
+
+    <div>
+      <h3 class="kpi-label" style="margin-bottom: 10px;">Ordered Vinyls</h3>
+      <div class="panel">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Album</th>
+              <th>Qty</th>
+              <th>Unit</th>
+              <th>Line</th>
+            </tr>
+          </thead>
+          <tbody id="drawerItemsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div id="drawerActions" class="drawer-foot"></div>
+</aside>
+
+<!-- ==================== BAND MODAL ==================== -->
+<div id="bandModalWrap" class="modal-wrap is-hidden" role="dialog" aria-modal="true" aria-labelledby="bandModalTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="bandModalTitle">New Band</h2>
+      <button type="button" class="btn btn-ghost btn-sm" data-close-modal="band">Close</button>
+    </div>
+    <form id="bandForm" novalidate>
+      <div class="modal-body">
+        <div id="bandFormAlert" class="form-alert is-hidden" role="alert"></div>
+        <div class="form-group">
+          <label for="bandNameInput">Band Name</label>
+          <input id="bandNameInput" class="form-control" type="text" maxlength="256" placeholder="e.g. Gojira" required>
+        </div>
+        <div class="form-group">
+          <label for="bandGenreInput">Genre</label>
+          <input id="bandGenreInput" class="form-control" type="text" maxlength="100" placeholder="e.g. Progressive Metal" required>
+        </div>
+        <div class="form-group">
+          <label for="bandPictureInput">Band Image URL</label>
+          <input id="bandPictureInput" class="form-control" type="url" placeholder="https://..." required>
+          <div id="bandImagePreviewRow" class="image-preview-row is-hidden">
+            <img id="bandImagePreview" class="image-preview-thumb" alt="Band preview">
+            <span class="form-hint">Live preview</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost btn-sm" data-close-modal="band">Cancel</button>
+        <button id="bandSubmitBtn" type="submit" class="btn btn-primary btn-sm">Save Band</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ==================== VINYL MODAL ==================== -->
+<div id="vinylModalWrap" class="modal-wrap is-hidden" role="dialog" aria-modal="true" aria-labelledby="vinylModalTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="vinylModalTitle">New Vinyl</h2>
+      <button type="button" class="btn btn-ghost btn-sm" data-close-modal="vinyl">Close</button>
+    </div>
+    <form id="vinylForm" novalidate>
+      <div class="modal-body">
+        <div id="vinylFormAlert" class="form-alert is-hidden" role="alert"></div>
+        <div class="form-group">
+          <label for="vinylBandSelect">Band</label>
+          <select id="vinylBandSelect" class="form-control" required></select>
+        </div>
+        <div class="form-group">
+          <label for="vinylTitleInput">Album Title</label>
+          <input id="vinylTitleInput" class="form-control" type="text" maxlength="200" placeholder="e.g. From Mars to Sirius" required>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="vinylPriceInput">Price (USD)</label>
+            <input id="vinylPriceInput" class="form-control" type="number" step="0.01" min="0" placeholder="34.99" required>
+          </div>
+          <div class="form-group">
+            <label for="vinylYearInput">Release Year</label>
+            <input id="vinylYearInput" class="form-control" type="number" min="1950" max="2099" placeholder="2005" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="vinylStockInput">Initial Stock</label>
+          <input id="vinylStockInput" class="form-control" type="number" min="0" step="1" value="10" required>
+        </div>
+        <div class="form-group">
+          <label for="vinylImageInput">Cover Image URL</label>
+          <input id="vinylImageInput" class="form-control" type="url" placeholder="https://..." required>
+          <div id="vinylImagePreviewRow" class="image-preview-row is-hidden">
+            <img id="vinylImagePreview" class="image-preview-thumb" alt="Album cover preview">
+            <span class="form-hint">Live preview</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost btn-sm" data-close-modal="vinyl">Cancel</button>
+        <button id="vinylSubmitBtn" type="submit" class="btn btn-primary btn-sm">Create Vinyl</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ==================== CONFIRM MODAL ==================== -->
+<div id="confirmModalWrap" class="modal-wrap is-hidden" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="confirmModalTitle">Confirm Action</h2>
+      <button type="button" class="btn btn-ghost btn-sm" data-close-modal="confirm">Close</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirmModalMessage" style="color: var(--color-muted);"></p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-ghost btn-sm" data-close-modal="confirm">Cancel</button>
+      <button id="confirmActionBtn" type="button" class="btn btn-danger-solid btn-sm">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== TOASTS ==================== -->
+<div id="toastStack" class="toast-stack" aria-live="polite" aria-atomic="true"></div>
+
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
+

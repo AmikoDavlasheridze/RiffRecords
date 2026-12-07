@@ -41,5 +41,14 @@ services:
     volumes:
       - ../RiffRecordsUI:/usr/share/nginx/html:ro
 
+  admin:
+    image: nginx:alpine
+    depends_on:
+      - api
+    ports:
+      - "5501:80"
+    volumes:
+      - ../RiffRecordsAdmin:/usr/share/nginx/html:ro
+
 volumes:
   mssql-data:
