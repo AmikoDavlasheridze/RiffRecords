@@ -105,3 +105,104 @@ Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 { "albumTitle": "Ghost Album", "price": 29.99, "releaseYear": 2000, "image": "x.jpg", "bandId": 99999, "initialStock": 2 }
+
+### 19. Place an order as normal user (merges duplicate vinylId 1 -> qty 2), expect 201
+# @name placeOrder
+POST {{host}}/api/orders
+Authorization: Bearer {{userLogin.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "fullName": "Andria Tester",
+  "address": "123 Rustaveli Ave",
+  "city": "Tbilisi",
+  "phone": "+995 555-12-34-56",
+  "items": [
+    { "vinylId": 1, "quantity": 1 },
+    { "vinylId": 1, "quantity": 1 }
+  ]
+}
+
+### 20. My orders as normal user, expect 200 with the new order
+GET {{host}}/api/orders
+Authorization: Bearer {{userLogin.response.body.$.accessToken}}
+
+### 21. Get order by id as owner, expect 200
+GET {{host}}/api/orders/{{placeOrder.response.body.$.id}}
+Authorization: Bearer {{userLogin.response.body.$.accessToken}}
+
+### 22. Admin lists all orders filtered by status=Placed, expect 200
+GET {{host}}/api/admin/orders?status=Placed
+Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
+
+### 23. Admin lists orders with invalid status, expect 400 (validation_error)
+GET {{host}}/api/admin/orders?status=999
+Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
+
+### 24. Normal user tries admin orders endpoint, expect 403
+GET {{host}}/api/admin/orders
+Authorization: Bearer {{userLogin.response.body.$.accessToken}}
+
+### 25. Admin ships the order (Placed -> InTransit), expect 204
+POST {{host}}/api/orders/{{placeOrder.response.body.$.id}}/ship
+Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
+
+### 26. Customer tries to cancel InTransit order, expect 409 (conflict)
+POST {{host}}/api/orders/{{placeOrder.response.body.$.id}}/cancel
+Authorization: Bearer {{userLogin.response.body.$.accessToken}}
+
+### 27. Admin marks order Delivered (InTransit -> Delivered), expect 204
+POST {{host}}/api/orders/{{placeOrder.response.body.$.id}}/deliver
+Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
+
+### 28. Admin tries to cancel Delivered order, expect 409 (conflict)
+POST {{host}}/api/orders/{{placeOrder.response.body.$.id}}/cancel
+Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
+
+### 29. Place a second order and cancel it while Placed (restores stock), expect 201 then 204
+# @name cancelOrder
+POST {{host}}/api/orders
+Authorization: Bearer {{userLogin.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "fullName": "Andria Tester",
+  "address": "123 Rustaveli Ave",
+  "city": "Tbilisi",
+  "phone": "+995 555-12-34-56",
+  "items": [
+    { "vinylId": 1, "quantity": 1 }
+  ]
+}
+
+### 30. Customer cancels own Placed order, expect 204 (check GET /api/vinyls/1 stock restored!)
+POST {{host}}/api/orders/{{cancelOrder.response.body.$.id}}/cancel
+Authorization: Bearer {{userLogin.response.body.$.accessToken}}
+
+### 31. Empty cart order, expect 400 (validation_error)
+POST {{host}}/api/orders
+Authorization: Bearer {{userLogin.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "fullName": "Andria Tester",
+  "address": "123 Rustaveli Ave",
+  "city": "Tbilisi",
+  "phone": "+995 555-12-34-56",
+  "items": []
+}
+
+### 32. Insufficient stock order, expect 409 (conflict)
+POST {{host}}/api/orders
+Authorization: Bearer {{userLogin.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "fullName": "Andria Tester",
+  "address": "123 Rustaveli Ave",
+  "city": "Tbilisi",
+  "phone": "+995 555-12-34-56",
+  "items": [
+    { "vinylId": 1, "quantity": 99999 }
+  ]
+}
