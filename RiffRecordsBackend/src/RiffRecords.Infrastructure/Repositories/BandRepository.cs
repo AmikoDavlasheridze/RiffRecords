@@ -40,6 +40,14 @@ namespace RiffRecords.Infrastructure.Repositories
                 .FirstOrDefaultAsync(b => b.BandId == id);
         }
 
+        public async Task<Band?> GetBandForUpdateAsync(int id)
+        {
+            return await _context.Bands
+                .Include(b => b.Bio)
+                .Include(b => b.Achievements)
+                .FirstOrDefaultAsync(b => b.BandId == id);
+        }
+
         // Read-only: bio, achievements, vinyls and their tracks, one query per collection.
         public async Task<Band?> GetBandWithDetailsAsync(int id)
         {
@@ -51,6 +59,13 @@ namespace RiffRecords.Infrastructure.Repositories
                 .Include(b => b.Vinyls)
                     .ThenInclude(v => v.Tracks)
                 .FirstOrDefaultAsync(b => b.BandId == id);
+        }
+
+        public Task<bool> HasOrderedVinylsAsync(int bandId, CancellationToken ct = default)
+        {
+            return _context.OrderItems
+                .Join(_context.Vinyls, oi => oi.VinylId, v => v.VinylId, (oi, v) => v.BandId)
+                .AnyAsync(id => id == bandId, ct);
         }
 
         public Task<bool> SlugExistsAsync(string slug, int? excludeBandId = null) =>

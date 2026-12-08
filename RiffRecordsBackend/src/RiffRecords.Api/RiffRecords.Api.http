@@ -206,3 +206,63 @@ Content-Type: application/json
     { "vinylId": 1, "quantity": 99999 }
   ]
 }
+
+### 33. Vinyl details with tracks (includes track IDs), expect 200
+GET {{host}}/api/vinyls/1/details
+
+### 34. Decrease stock (undo accidental restock), expect 204
+POST {{host}}/api/vinyls/1/decrease-stock?quantity=1
+Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
+
+### 35. Decrease stock below zero, expect 409 (conflict)
+POST {{host}}/api/vinyls/1/decrease-stock?quantity=99999
+Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
+
+### 36. Delete an ordered vinyl, expect 409 (conflict)
+DELETE {{host}}/api/vinyls/1
+Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
+
+### 37. Create a temporary vinyl with details, expect 201
+# @name tempVinyl
+POST {{host}}/api/vinyls
+Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "albumTitle": "Temp Admin Test Album",
+  "price": 29.99,
+  "releaseYear": 2024,
+  "image": "https://example.com/cover.jpg",
+  "bandId": 1,
+  "initialStock": 5,
+  "label": "Test Label",
+  "description": "Created via admin test",
+  "runtimeSeconds": 1800
+}
+
+### 38. Add track 1 (famous) to temp vinyl, expect 201
+# @name track1
+POST {{host}}/api/vinyls/{{tempVinyl.response.body.$.vinylId}}/tracks
+Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
+Content-Type: application/json
+
+{ "trackNumber": 1, "name": "Opening Riff", "durationSeconds": 240, "isFamous": true }
+
+### 39. Add track 2 to temp vinyl, expect 201
+# @name track2
+POST {{host}}/api/vinyls/{{tempVinyl.response.body.$.vinylId}}/tracks
+Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
+Content-Type: application/json
+
+{ "trackNumber": 2, "name": "Heavy Finale", "durationSeconds": 310, "isFamous": false }
+
+### 40. Switch famous track atomically from track 1 -> track 2, expect 204
+POST {{host}}/api/vinyls/{{tempVinyl.response.body.$.vinylId}}/tracks/{{track2.response.body.$.id}}/famous
+Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
+
+### 41. Verify track 2 is now the only famous track, expect 200
+GET {{host}}/api/vinyls/{{tempVinyl.response.body.$.vinylId}}/details
+
+### 42. Delete temp vinyl (unordered -> cascades its tracks cleanly), expect 204
+DELETE {{host}}/api/vinyls/{{tempVinyl.response.body.$.vinylId}}
+Authorization: Bearer {{adminLogin.response.body.$.accessToken}}

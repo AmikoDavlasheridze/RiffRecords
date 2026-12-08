@@ -1249,6 +1249,314 @@ textarea:focus-visible {
   background: #080706;
 }
 
+/* ---------- Drill-Down Breadcrumbs, Band Hero & Vinyl Tracklist ---------- */
+
+.breadcrumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--color-muted);
+}
+
+.crumb-btn {
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+}
+
+.crumb-btn:hover {
+  text-decoration: underline;
+}
+
+.crumb-sep {
+  color: var(--color-line);
+}
+
+.crumb-current {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.band-card.is-clickable,
+.vinyl-card-admin {
+  cursor: pointer;
+}
+
+.band-card-open {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--color-accent);
+  margin-left: auto;
+}
+
+.entity-hero {
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 22px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+@media (min-width: 720px) {
+  .entity-hero {
+    grid-template-columns: 200px 1fr;
+  }
+}
+
+.entity-hero-cover {
+  width: 100%;
+  max-width: 220px;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius);
+  border: 1px solid var(--color-line);
+  overflow: hidden;
+  background: #080706;
+}
+
+.entity-hero-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.entity-hero-info {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.entity-hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.entity-hero-info h2 {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  line-height: 0.96;
+  letter-spacing: 0.02em;
+}
+
+.entity-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--color-danger-text);
+}
+
+.meta-strip {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+}
+
+@media (min-width: 720px) {
+  .meta-strip {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.meta-strip div {
+  padding: 10px 12px;
+  border-right: 1px solid var(--color-line);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.meta-strip dt {
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--color-muted);
+}
+
+.meta-strip dd {
+  font-size: 0.92rem;
+  margin-top: 2px;
+}
+
+.entity-description {
+  color: var(--color-muted);
+  font-size: 0.92rem;
+  max-width: 72ch;
+}
+
+.stock-control-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-line);
+}
+
+.vinyl-card-admin {
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.vinyl-card-admin:hover {
+  border-color: var(--color-accent);
+  transform: translateY(-2px);
+}
+
+.vinyl-card-cover {
+  aspect-ratio: 1 / 1;
+  background: #080706;
+  border-bottom: 1px solid var(--color-line);
+  overflow: hidden;
+}
+
+.vinyl-card-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.vinyl-link-btn {
+  text-align: left;
+  font-weight: 600;
+  color: var(--color-text);
+  transition: color 0.15s ease;
+}
+
+.vinyl-link-btn:hover {
+  color: var(--color-accent);
+}
+
+/* ---------- Tracklist Manager ---------- */
+
+.track-row.is-famous {
+  background: rgba(245, 197, 24, 0.08);
+  box-shadow: inset 3px 0 0 var(--color-accent);
+}
+
+.track-row.is-famous .track-title-text {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+.famous-badge {
+  display: inline-block;
+  margin-left: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--color-bg);
+  background: var(--color-accent);
+  padding: 2px 6px;
+  border-radius: var(--radius);
+  vertical-align: middle;
+}
+
+.track-form-bar {
+  padding: 16px 18px;
+  border-top: 1px solid var(--color-line);
+  background: rgba(13, 12, 10, 0.55);
+}
+
+.track-form-grid {
+  display: grid;
+  grid-template-columns: 80px 1fr 120px auto;
+  gap: 10px;
+  align-items: end;
+}
+
+@media (max-width: 720px) {
+  .track-form-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.checkbox-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-muted);
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+.checkbox-inline input {
+  accent-color: var(--color-accent);
+  width: 15px;
+  height: 15px;
+}
+
+.bio-panel-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px;
+}
+
+@media (min-width: 860px) {
+  .bio-panel-grid {
+    grid-template-columns: 1.4fr 1fr;
+    align-items: start;
+  }
+}
+
+.bio-block + .bio-block {
+  margin-top: 14px;
+}
+
+.bio-block h3 {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--color-muted);
+  margin-bottom: 6px;
+}
+
+.bio-block p {
+  font-size: 0.9rem;
+  color: var(--color-text);
+  white-space: pre-line;
+}
+
+.achievements-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.achievements-list li {
+  font-size: 0.86rem;
+  color: var(--color-text);
+  padding: 7px 10px;
+  background: var(--color-bg);
+  border: 1px solid var(--color-line);
+  border-left: 2px solid var(--color-accent);
+  border-radius: var(--radius);
+}
+
 /* ---------- Empty / Loading ---------- */
 
 .empty-state {

@@ -106,9 +106,13 @@
         body: body !== undefined ? JSON.stringify(body) : undefined,
       });
     } catch {
+      const originHint =
+        window.location.protocol === "file:"
+          ? " You opened index.html via file:// — serve RiffRecordsAdmin over HTTP on http://localhost:5501 instead."
+          : ` Make sure the backend is running and allows ${window.location.origin} in Cors:AllowedOrigins (restart/rebuild API after editing appsettings.json).`;
       throw new ApiError(
         0,
-        `Cannot reach API at ${API_BASE_URL}. Is the backend running?`,
+        `Cannot reach API at ${API_BASE_URL}.${originHint}`,
         "network_error"
       );
     }
@@ -232,11 +236,33 @@
     createBand: (dto) => apiFetch("/api/band", { method: "POST", body: dto }),
     updateBand: (id, dto) => apiFetch(`/api/band/${encodeURIComponent(id)}`, { method: "PUT", body: dto }),
     deleteBand: (id) => apiFetch(`/api/band/${encodeURIComponent(id)}`, { method: "DELETE" }),
-    // Vinyls
+    // Vinyls & Tracks
     getVinyls: () => apiFetch("/api/vinyls", { auth: false }),
+    getVinylDetails: (id) => apiFetch(`/api/vinyls/${encodeURIComponent(id)}/details`, { auth: false }),
     createVinyl: (dto) => apiFetch("/api/vinyls", { method: "POST", body: dto }),
+    updateVinyl: (id, dto) => apiFetch(`/api/vinyls/${encodeURIComponent(id)}`, { method: "PUT", body: dto }),
+    deleteVinyl: (id) => apiFetch(`/api/vinyls/${encodeURIComponent(id)}`, { method: "DELETE" }),
     increaseVinylStock: (id, quantity) =>
       apiFetch(`/api/vinyls/${encodeURIComponent(id)}/increase-stock?quantity=${encodeURIComponent(quantity)}`, {
+        method: "POST",
+      }),
+    decreaseVinylStock: (id, quantity) =>
+      apiFetch(`/api/vinyls/${encodeURIComponent(id)}/decrease-stock?quantity=${encodeURIComponent(quantity)}`, {
+        method: "POST",
+      }),
+    addTrack: (vinylId, dto) =>
+      apiFetch(`/api/vinyls/${encodeURIComponent(vinylId)}/tracks`, { method: "POST", body: dto }),
+    updateTrack: (vinylId, trackId, dto) =>
+      apiFetch(`/api/vinyls/${encodeURIComponent(vinylId)}/tracks/${encodeURIComponent(trackId)}`, {
+        method: "PUT",
+        body: dto,
+      }),
+    deleteTrack: (vinylId, trackId) =>
+      apiFetch(`/api/vinyls/${encodeURIComponent(vinylId)}/tracks/${encodeURIComponent(trackId)}`, {
+        method: "DELETE",
+      }),
+    setFamousTrack: (vinylId, trackId) =>
+      apiFetch(`/api/vinyls/${encodeURIComponent(vinylId)}/tracks/${encodeURIComponent(trackId)}/famous`, {
         method: "POST",
       }),
   };

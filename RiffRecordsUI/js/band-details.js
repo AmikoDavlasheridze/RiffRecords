@@ -56,6 +56,18 @@ async function loadBandDetails() {
     document.getElementById("bandImage").src = band.bandPicture;
     document.getElementById("bandImage").alt = band.bandName;
 
+    const crumb = document.getElementById("bandCrumbName");
+    if (crumb) crumb.textContent = band.bandName;
+
+    const metaLine = document.getElementById("bandMetaLine");
+    if (metaLine) {
+      const count = band.vinyls?.length ?? 0;
+      metaLine.textContent = `/${band.slug} · ${count} vinyl${count === 1 ? "" : "s"}`;
+    }
+
+    const bioLink = document.getElementById("bandBioLink");
+    if (bioLink) bioLink.href = `band-bio.html?id=${encodeURIComponent(band.bandId)}`;
+
     const grid = document.getElementById("vinylGrid");
 
     band.vinyls.forEach((v) => {

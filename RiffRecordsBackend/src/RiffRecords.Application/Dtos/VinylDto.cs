@@ -1,29 +1,65 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace RiffRecords.Application.Dtos
+﻿namespace RiffRecords.Application.Dtos
 {
-        // Returned to the client
-        public record VinylDto(
-            int VinylId,
-            string AlbumTitle,
-            decimal Price,
-            int ReleaseYear,
-            string Image,
-            int Stock,
-            int BandId,
-            string BandName
-        );
+    public record VinylDto(
+        int VinylId,
+        string AlbumTitle,
+        decimal Price,
+        int ReleaseYear,
+        string Image,
+        int Stock,
+        int BandId,
+        string BandName
+    );
 
-        // Accepted from the client when creating
-        public record CreateVinylDto(
-            string AlbumTitle,
-            decimal Price,
-            int ReleaseYear,
-            string Image,
-            int BandId,
-            int InitialStock
-        );
-    
+    public record CreateVinylDto(
+        string AlbumTitle,
+        decimal Price,
+        int ReleaseYear,
+        string Image,
+        int BandId,
+        int InitialStock,
+        string? Description = null,
+        string? Label = null,
+        int? RuntimeSeconds = null
+    );
+
+    public record UpdateVinylDto(
+        string AlbumTitle,
+        decimal Price,
+        int ReleaseYear,
+        string Image,
+        string? Description = null,
+        string? Label = null,
+        int? RuntimeSeconds = null
+    );
+
+    public record AdminTrackDto(
+        int Id,
+        int TrackNumber,
+        string Name,
+        int? DurationSeconds,
+        bool IsFamous
+    );
+
+    public record UpsertTrackDto(
+        int TrackNumber,
+        string Name,
+        int? DurationSeconds = null,
+        bool IsFamous = false
+    );
+
+    public record VinylDetailsDto(
+        int VinylId,
+        string AlbumTitle,
+        decimal Price,
+        int ReleaseYear,
+        string Image,
+        int Stock,
+        int BandId,
+        string BandName,
+        string? Description,
+        string? Label,
+        int? RuntimeSeconds,
+        List<AdminTrackDto> Tracks
+    );
 }

@@ -14,6 +14,25 @@ namespace RiffRecords.Infrastructure.Repositories
             _context = context;
         }
 
+        public async Task ExcuteInTransactionAsync(Func<CancellationToken, Task> action, CancellationToken ct = default)
+        {
+            var strategy = _context.Database.CreateExecutionStrategy();
+            await strategy.ExecuteAsync(async () =>
+            {
+                await using var transaction = await _context.Database.BeginTransactionAsync(ct);
+                try
+                {
+                    await action(ct);
+                    await transaction.CommitAsync(ct);
+                }
+                catch
+                {
+                    await transaction.RollbackAsync(ct);
+                    throw;
+                }
+            });
+        }
+
         public async Task<int> SaveChangesAsync(CancellationToken ct = default)
         {
             try

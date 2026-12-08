@@ -24,20 +24,36 @@
 
 <main id="bandDetailsWrapper">
   <section class="band-hero">
-  <div class="container band-hero-inner">
-    <img id="bandImage" class="band-image" src="" alt="">
-    <div>
-      <span class="band-genre" id="bandGenre"></span>
-      <h1 id="bandName">Loading…</h1>
-      <p id="bandBio"></p>
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="shop.html" class="crumb-link">← Shop</a>
+        <span class="crumb-sep">/</span>
+        <span id="bandCrumbName" class="crumb-current">Band</span>
+      </nav>
+
+      <div class="band-hero-inner">
+        <div class="band-image-frame">
+          <img id="bandImage" class="band-image" src="" alt="">
+        </div>
+        <div class="band-hero-info">
+          <div class="band-hero-top">
+            <div>
+              <span class="band-genre" id="bandGenre"></span>
+              <h1 id="bandName">Loading…</h1>
+              <p class="band-meta-line" id="bandMetaLine"></p>
+            </div>
+            <a id="bandBioLink" class="btn btn-outline btn-sm" href="band-bio.html">Full Biography →</a>
+          </div>
+          <p class="band-bio" id="bandBio"></p>
+        </div>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
 
   <section class="section">
     <div class="container">
       <div class="section-head">
-        <h2>Vinyls</h2>
+        <h2>Discography &amp; Vinyls</h2>
       </div>
       <div class="grid" id="vinylGrid"></div>
     </div>

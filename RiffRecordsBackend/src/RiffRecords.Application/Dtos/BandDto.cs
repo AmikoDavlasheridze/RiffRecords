@@ -42,7 +42,10 @@ namespace RiffRecords.Application.Dtos
     public record CreateBandDto(
         string Genre,
         string BandName,
-        string BandPicture        
+        string BandPicture,
+        string? Bio = null,
+        string? History = null,
+        List<string>? Achievements = null
     );
    
 }

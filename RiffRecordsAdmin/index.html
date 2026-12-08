@@ -211,6 +211,77 @@
         <div id="bandsGrid" class="cards-grid"></div>
       </section>
 
+      <!-- ===== BAND DETAIL VIEW (Band -> Vinyls) ===== -->
+      <section id="view-band-detail" class="view-section is-hidden">
+        <nav id="bandDetailCrumbs" class="breadcrumbs" aria-label="Breadcrumb"></nav>
+        <div id="bandDetailHero" class="entity-hero"></div>
+        <div id="bandDetailBioPanel" class="panel" style="margin-bottom: 22px;"></div>
+        <div class="toolbar">
+          <h2 style="font-family: var(--font-display); font-size: 1.5rem; letter-spacing: 0.03em;">Discography &amp; Vinyls</h2>
+          <button id="bandDetailNewVinylBtn" type="button" class="btn btn-primary btn-sm">+ New Vinyl for Band</button>
+        </div>
+        <div id="bandDetailVinylsGrid" class="cards-grid"></div>
+      </section>
+
+      <!-- ===== VINYL DETAIL VIEW (Vinyl -> Tracks & Popular Track) ===== -->
+      <section id="view-vinyl-detail" class="view-section is-hidden">
+        <nav id="vinylDetailCrumbs" class="breadcrumbs" aria-label="Breadcrumb"></nav>
+        <div id="vinylDetailHero" class="entity-hero"></div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Tracklist</h2>
+              <span id="vinylPopularSummary" class="text-muted mono">No popular track selected</span>
+            </div>
+            <span id="vinylTrackCountBadge" class="nav-count">0 tracks</span>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 64px;">#</th>
+                  <th>Track</th>
+                  <th style="width: 100px;">Length</th>
+                  <th style="width: 260px;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="vinylTracksBody"></tbody>
+            </table>
+          </div>
+
+          <div class="track-form-bar">
+            <div id="trackFormHeading" class="kpi-label" style="margin-bottom: 10px;">Add Track</div>
+            <div id="trackFormAlert" class="form-alert is-hidden" role="alert"></div>
+            <form id="trackForm" novalidate>
+              <div class="track-form-grid">
+                <div>
+                  <label for="trackNumberInput" class="kpi-label" style="display:block; margin-bottom:5px;">Track #</label>
+                  <input id="trackNumberInput" class="form-control mono" type="number" min="1" step="1" placeholder="1" required>
+                </div>
+                <div>
+                  <label for="trackNameInput" class="kpi-label" style="display:block; margin-bottom:5px;">Track Name</label>
+                  <input id="trackNameInput" class="form-control" type="text" maxlength="100" placeholder="e.g. Change (In the House of Flies)" required>
+                </div>
+                <div>
+                  <label for="trackDurationInput" class="kpi-label" style="display:block; margin-bottom:5px;">Length (m:ss)</label>
+                  <input id="trackDurationInput" class="form-control mono" type="text" placeholder="4:59">
+                </div>
+                <div class="row-actions">
+                  <button id="trackSubmitBtn" type="submit" class="btn btn-primary btn-sm">+ Add Track</button>
+                  <button id="trackCancelEditBtn" type="button" class="btn btn-ghost btn-sm is-hidden">Cancel</button>
+                </div>
+              </div>
+              <label id="trackFamousWrap" class="checkbox-inline">
+                <input id="trackFamousCheckbox" type="checkbox">
+                <span>Mark as this album's popular track (★)</span>
+              </label>
+            </form>
+          </div>
+        </div>
+      </section>
+
       <!-- ===== VINYLS & STOCK VIEW ===== -->
       <section id="view-vinyls" class="view-section is-hidden">
         <div class="toolbar">
@@ -238,7 +309,8 @@
                   <th>Year</th>
                   <th>Price</th>
                   <th>Stock</th>
-                  <th>Quick Restock</th>
+                  <th>Stock Adjustment</th>
+                  <th>Actions</th>
                 </tr>
               </thead>
               <tbody id="vinylsTableBody"></tbody>
@@ -314,6 +386,19 @@
             <span class="form-hint">Live preview</span>
           </div>
         </div>
+        <div class="form-group">
+          <label for="bandBioInput">Short Bio (shown on band page)</label>
+          <textarea id="bandBioInput" class="form-control" rows="2" placeholder="One or two sentences introducing the band..."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="bandHistoryInput">Full Biography &amp; History (shown on bio page)</label>
+          <textarea id="bandHistoryInput" class="form-control" rows="4" placeholder="Formation, evolution, landmark albums..."></textarea>
+        </div>
+        <div class="form-group">
+          <label for="bandAchievementsInput">Key Achievements (one per line, optional)</label>
+          <textarea id="bandAchievementsInput" class="form-control" rows="4" placeholder="Platinum certification&#10;Grammy Award for Best Metal Performance"></textarea>
+          <div class="form-hint">One achievement per line · max 200 characters each</div>
+        </div>
       </div>
       <div class="modal-foot">
         <button type="button" class="btn btn-ghost btn-sm" data-close-modal="band">Cancel</button>
@@ -323,7 +408,7 @@
   </div>
 </div>
 
-<!-- ==================== VINYL MODAL ==================== -->
+<!-- ==================== VINYL MODAL (CREATE & EDIT) ==================== -->
 <div id="vinylModalWrap" class="modal-wrap is-hidden" role="dialog" aria-modal="true" aria-labelledby="vinylModalTitle">
   <div class="modal-card">
     <div class="modal-head">
@@ -333,7 +418,7 @@
     <form id="vinylForm" novalidate>
       <div class="modal-body">
         <div id="vinylFormAlert" class="form-alert is-hidden" role="alert"></div>
-        <div class="form-group">
+        <div id="vinylBandGroup" class="form-group">
           <label for="vinylBandSelect">Band</label>
           <select id="vinylBandSelect" class="form-control" required></select>
         </div>
@@ -351,7 +436,17 @@
             <input id="vinylYearInput" class="form-control" type="number" min="1950" max="2099" placeholder="2005" required>
           </div>
         </div>
-        <div class="form-group">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="vinylLabelInput">Record Label (optional)</label>
+            <input id="vinylLabelInput" class="form-control" type="text" maxlength="100" placeholder="e.g. Roadrunner">
+          </div>
+          <div class="form-group">
+            <label for="vinylRuntimeInput">Runtime (m:ss or sec, optional)</label>
+            <input id="vinylRuntimeInput" class="form-control mono" type="text" placeholder="e.g. 48:43">
+          </div>
+        </div>
+        <div id="vinylStockGroup" class="form-group">
           <label for="vinylStockInput">Initial Stock</label>
           <input id="vinylStockInput" class="form-control" type="number" min="0" step="1" value="10" required>
         </div>
@@ -362,6 +457,10 @@
             <img id="vinylImagePreview" class="image-preview-thumb" alt="Album cover preview">
             <span class="form-hint">Live preview</span>
           </div>
+        </div>
+        <div class="form-group">
+          <label for="vinylDescriptionInput">Album Description (optional)</label>
+          <textarea id="vinylDescriptionInput" class="form-control" rows="3" maxlength="1000" placeholder="Short editorial description shown on the storefront..."></textarea>
         </div>
       </div>
       <div class="modal-foot">

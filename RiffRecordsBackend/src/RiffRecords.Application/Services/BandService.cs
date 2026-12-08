@@ -28,6 +28,10 @@ namespace RiffRecords.Application.Services
             if (await _bandRepository.SlugExistsAsync(band.Slug))          
                 throw new ConflictException($"A band named '{dto.BandName}' already exists.");
 
+            if (dto.Bio is not null || dto.History is not null) 
+                band.SetBio(dto.Bio, dto.History);
+
+            band.SetAchievements(dto.Achievements);
 
             await _bandRepository.AddAsync(band);
             await _unitOfWork.SaveChangesAsync();
@@ -49,11 +53,11 @@ namespace RiffRecords.Application.Services
             if (band == null)
                 throw new NotFoundException($"A Band with the ID of {bandId} does not exist");
 
+            if (await _bandRepository.HasOrderedVinylsAsync(bandId))                                     
+                throw new ConflictException("Cannot delete a band whose vinyls appear on existing orders."); 
+
             _bandRepository.Delete(band);
-
             await _unitOfWork.SaveChangesAsync();
-
-            
         }
 
         public async Task<List<BandDto>> GetAllBandsAsync()
@@ -114,19 +118,22 @@ namespace RiffRecords.Application.Services
 
         public async Task UpdateAsync(int bandId, CreateBandDto dto)
         {
-            var band = await _bandRepository.GetBandByIdAsync(bandId);
+            var band = await _bandRepository.GetBandForUpdateAsync(bandId);
 
             if (band == null)
                 throw new NotFoundException($"A Band with the ID of {bandId} does not exist");
 
             band.UpdateDetails(dto.BandName, dto.Genre, dto.BandPicture);
 
-            if (await _bandRepository.SlugExistsAsync(band.Slug, bandId))  
+            if (await _bandRepository.SlugExistsAsync(band.Slug, bandId))
                 throw new ConflictException($"A band named '{dto.BandName}' already exists.");
 
-            await _unitOfWork.SaveChangesAsync();
+            if (dto.Bio is not null || dto.History is not null)
+                band.SetBio(dto.Bio, dto.History);
 
-            
+            band.SetAchievements(dto.Achievements);
+
+            await _unitOfWork.SaveChangesAsync();
         }
     }
 }

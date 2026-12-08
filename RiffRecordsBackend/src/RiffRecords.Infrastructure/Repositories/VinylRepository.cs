@@ -2,9 +2,6 @@
 using RiffRecords.Application.Abstractions;
 using RiffRecords.Domain.Entities.Band;
 using RiffRecords.Infrastructure.Persistence;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace RiffRecords.Infrastructure.Repositories
 {
@@ -59,6 +56,19 @@ namespace RiffRecords.Infrastructure.Repositories
             return await _context.Vinyls
                 .Where(v => idList.Contains(v.VinylId))
                 .ToListAsync(ct);
+        }
+
+        public async Task<Vinyl?> GetByIdWithTracksAsync(int id, CancellationToken ct = default)
+        {
+            return await _context.Vinyls
+                .Include(v => v.Band)
+                .Include(v => v.Tracks)
+                .FirstOrDefaultAsync(v => v.VinylId == id, ct);
+        }
+
+        public Task<bool> HasBeenOrderedAsync(int vinylId, CancellationToken ct = default)
+        {
+            return _context.OrderItems.AnyAsync(i => i.VinylId == vinylId, ct);
         }
 
         public void Update(Vinyl vinyl)

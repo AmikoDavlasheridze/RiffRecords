@@ -51,5 +51,50 @@ namespace RiffRecords.Domain.Entities.Band
             Genre = trimmedGenre;                               
             Slug = GenerateSlug(trimmedName);                    
         }
+
+        // ADDED
+        public void SetBio(string? bioText, string? historyText)
+        {
+            var bio = bioText?.Trim() ?? string.Empty;
+            var history = historyText?.Trim() ?? string.Empty;
+
+            if (bio.Length == 0 && history.Length == 0)
+            {
+                Bio = null;
+                return;
+            }
+
+            if (Bio is null)
+            {
+                Bio = new Bio { BioText = bio, HistoryText = history };
+            }
+            else
+            {
+                Bio.BioText = bio;
+                Bio.HistoryText = history;
+            }
+        }
+
+        
+        public void SetAchievements(IEnumerable<string>? descriptions)
+        {
+            if (descriptions is null)
+                return;
+
+            var cleaned = descriptions
+                .Where(d => !string.IsNullOrWhiteSpace(d))
+                .Select(d => d.Trim())
+                .ToList();
+
+            foreach (var item in cleaned)
+            {
+                if (item.Length > 200)
+                    throw new DomainValidationException("Each achievement cannot exceed 200 characters");
+            }
+
+            Achievements.Clear();
+            foreach (var item in cleaned)
+                Achievements.Add(new Achievement { Description = item });
+        }
     }
 }
