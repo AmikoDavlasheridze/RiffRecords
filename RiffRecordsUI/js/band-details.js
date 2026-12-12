@@ -4,6 +4,7 @@ async function loadBandDetails() {
 
   const wrapper = document.getElementById("bandDetailsWrapper");
   if (!bandId) {
+    wrapper.replaceChildren();
     const emptyState = document.createElement("div");
     emptyState.className = "empty-state";
 
@@ -33,6 +34,7 @@ async function loadBandDetails() {
     const band = res.status === 404 ? null : await res.json();
 
     if (!band) {
+      wrapper.replaceChildren();
       const emptyState = document.createElement("div");
       emptyState.className = "empty-state";
 
@@ -53,8 +55,11 @@ async function loadBandDetails() {
     document.getElementById("bandGenre").textContent = band.genre;
     document.getElementById("bandName").textContent = band.bandName;
     document.getElementById("bandBio").textContent = band.bio ?? "";
-    document.getElementById("bandImage").src = band.bandPicture;
-    document.getElementById("bandImage").alt = band.bandName;
+    const bandImg = document.getElementById("bandImage");
+    if (StoreAuth.isSafeHttpUrl(band.bandPicture)) {
+      bandImg.src = band.bandPicture;
+    }
+    bandImg.alt = band.bandName;
 
     const crumb = document.getElementById("bandCrumbName");
     if (crumb) crumb.textContent = band.bandName;
@@ -69,6 +74,13 @@ async function loadBandDetails() {
     if (bioLink) bioLink.href = `band-bio.html?id=${encodeURIComponent(band.bandId)}`;
 
     const grid = document.getElementById("vinylGrid");
+    grid.replaceChildren();
+
+    if (!band.vinyls || band.vinyls.length === 0) {
+      const empty = el("p", "band-meta-line", "No vinyl pressings listed for this band yet.");
+      grid.appendChild(empty);
+      return;
+    }
 
     band.vinyls.forEach((v) => {
       const card = document.createElement("div");
@@ -78,7 +90,9 @@ async function loadBandDetails() {
       media.className = "card-media";
 
       const img = document.createElement("img");
-      img.src = v.image;
+      if (StoreAuth.isSafeHttpUrl(v.image)) {
+        img.src = v.image;
+      }
       img.alt = v.albumTitle;
       media.appendChild(img);
 
@@ -149,6 +163,7 @@ async function loadBandDetails() {
       grid.appendChild(card);
     });
   } catch (err) {
+    wrapper.replaceChildren();
     const emptyState = document.createElement("div");
     emptyState.className = "empty-state";
 
@@ -191,7 +206,9 @@ function showAlbumDetails(band, v, card) {
   const layout = el("div", "container album-layout");
 
   const cover = el("img", "album-cover");
-  cover.src = v.image;
+  if (StoreAuth.isSafeHttpUrl(v.image)) {
+    cover.src = v.image;
+  }
   cover.alt = v.albumTitle;
 
   const info = el("div", "album-info");

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Orders — RiffRecords</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/checkout.css">
+<link rel="stylesheet" href="css/account.css">
+</head>
+<body>
+
+<header class="site-header">
+  <nav class="nav container">
+    <a class="brand" href="index.html"><span class="disc"></span>RIFFRECORDS</a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="shop.html">Shop</a>
+      <a class="cart-link" href="cart.html">Cart <span class="cart-badge" id="cartBadge">0</span></a>
+      <span class="nav-auth-slot" id="navAuthSlot"></span>
+    </div>
+  </nav>
+</header>
+
+<main class="section">
+  <div class="container">
+    <div class="section-head" style="display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+      <h2>My Orders</h2>
+      <span id="ordersCountLabel" class="mono" style="font-size:0.8rem; color:var(--color-muted);"></span>
+    </div>
+
+    <div id="ordersAlertHost" aria-live="polite"></div>
+
+    <div id="ordersAuthGate" class="checkout-gate-card is-hidden">
+      <h3>Sign In to View Your Orders</h3>
+      <p>Track shipping status, review past vinyl purchases, and cancel orders before they leave our warehouse.</p>
+      <div class="confirmation-actions">
+        <button id="ordersSignInBtn" type="button" class="btn btn-primary">Sign In</button>
+        <button id="ordersRegisterBtn" type="button" class="btn btn-outline">Create Account</button>
+      </div>
+    </div>
+
+    <div id="ordersContent" class="is-hidden">
+      <div class="orders-toolbar">
+        <div id="ordersFilterTabs" class="orders-tabs" role="tablist" aria-label="Filter orders by status">
+          <button type="button" class="orders-tab is-active" data-status="">All</button>
+          <button type="button" class="orders-tab" data-status="Placed">Placed</button>
+          <button type="button" class="orders-tab" data-status="InTransit">In Transit</button>
+          <button type="button" class="orders-tab" data-status="Delivered">Delivered</button>
+          <button type="button" class="orders-tab" data-status="Cancelled">Cancelled</button>
+        </div>
+        <button id="ordersRefreshBtn" type="button" class="btn btn-outline btn-sm">Refresh</button>
+      </div>
+
+      <div id="ordersList" class="orders-list"></div>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  RiffRecords — Heavy &amp; Alternative Vinyl Store.
+</footer>
+
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/orders.js"></script>
+</body>
+</html>
+

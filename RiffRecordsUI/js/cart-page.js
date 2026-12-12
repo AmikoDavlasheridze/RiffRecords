@@ -26,7 +26,9 @@ function renderCartPage() {
     itemInfo.className = "cart-item-info";
 
     const itemImg = document.createElement("img");
-    itemImg.src = item.image;
+    if (typeof StoreAuth === "undefined" || StoreAuth.isSafeHttpUrl(item.image)) {
+      itemImg.src = item.image;
+    }
     itemImg.alt = item.albumTitle;
 
     const itemTitle = document.createElement("span");

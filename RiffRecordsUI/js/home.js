@@ -18,7 +18,9 @@ async function loadFeaturedBands() {
       media.className = "card-media";
 
       const img = document.createElement("img");
-      img.src = band.bandPicture;
+      if (StoreAuth.isSafeHttpUrl(band.bandPicture)) {
+        img.src = band.bandPicture;
+      }
       img.alt = band.bandName;
       media.appendChild(img);
 

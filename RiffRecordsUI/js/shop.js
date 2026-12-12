@@ -13,6 +13,11 @@ async function loadShop() {
     const bands = await bandsRes.json();
     const vinyls = await vinylsRes.json();
 
+    const countEl = document.getElementById("bandCount");
+    if (countEl) {
+      countEl.textContent = `${bands.length} band${bands.length === 1 ? "" : "s"} · ${vinyls.length} vinyl${vinyls.length === 1 ? "" : "s"}`;
+    }
+
     bands.forEach((band) => {
       const bandVinyls = vinyls.filter((v) => v.bandId === band.bandId);
 
@@ -26,7 +31,9 @@ async function loadShop() {
       media.className = "card-media";
 
       const img = document.createElement("img");
-      img.src = band.bandPicture;
+      if (StoreAuth.isSafeHttpUrl(band.bandPicture)) {
+        img.src = band.bandPicture;
+      }
       img.alt = band.bandName;
       media.appendChild(img);
 

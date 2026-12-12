@@ -171,7 +171,8 @@ button {
   border-color: var(--color-accent);
 }
 
-.form-group input.input-error {
+.form-group input.input-error,
+.form-group textarea.input-error {
   border-color: var(--color-danger);
 }
 
