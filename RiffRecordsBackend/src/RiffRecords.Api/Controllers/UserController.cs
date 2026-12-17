@@ -7,7 +7,7 @@ using RiffRecords.Application.Dtos;
 namespace RiffRecords.Api.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("api/users")]
     public class UserController : ControllerBase
     {
         private readonly IUserService _userService;

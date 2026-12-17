@@ -2,29 +2,29 @@
 
 
 ### 1. Public read, expect 200
-GET {{host}}/api/band/1
+GET {{host}}/api/bands/1
 
 ### 2. Admin endpoint without a token, expect 401
-POST {{host}}/api/band
+POST {{host}}/api/bands
 Content-Type: application/json
 
 { "genre": "Metal", "bandName": "Test Band", "bandPicture": "x.jpg" }
 
 ### 3. Register a normal user, expect 201(409 on rerun)
-POST {{host}}/api/user/register
+POST {{host}}/api/users/register
 Content-Type: application/json
 
 { "email": "user@test.com", "username": "tester", "password": "Test123!" }
 
 ### 4. Log in as the normal user
 # @name userLogin
-POST {{host}}/api/user/login
+POST {{host}}/api/users/login
 Content-Type: application/json
 
 { "email": "user@test.com", "password": "Test123!" }
 
 ### 5. Admin endpoint with a User token, expect 403
-POST {{host}}/api/band
+POST {{host}}/api/bands
 Authorization: Bearer {{userLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
@@ -32,24 +32,24 @@ Content-Type: application/json
 
 ### 6. Log in as the seeded admin, check "role": "Admin" in the response
 # @name adminLogin
-POST {{host}}/api/user/login
+POST {{host}}/api/users/login
 Content-Type: application/json
 
 { "email": "{{adminEmail}}", "password": "{{adminPassword}}" }
 
 ### 7. Admin endpoint with an Admin token, expect 201
-POST {{host}}/api/band
+POST {{host}}/api/bands
 Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
 Content-Type: application/json
 
 { "genre": "Metal", "bandName": "Test Band_2", "bandPicture": "x.jpg" }
 
 ### 8. Me with admin token, expect 200 with your admin data
-GET {{host}}/api/user/me
+GET {{host}}/api/users/me
 Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
 
 ### 9. Me without token, expect 401
-GET {{host}}/api/user/me
+GET {{host}}/api/users/me
 
 ### 9b. Create a vinyl as admin, expect 201
 # @name createVinyl
@@ -87,13 +87,13 @@ Content-Type: application/json
 { "vinylId": 99999 }
 
 ### 15. Band details: bio, history, achievements, vinyls with tracks, expect 200
-GET {{host}}/api/band/1
+GET {{host}}/api/bands/1
 
 ### 16. Unknown band, expect 404
-GET {{host}}/api/band/99999
+GET {{host}}/api/bands/99999
 
 ### 17. Blank band name, expect 400 (validation_error)
-POST {{host}}/api/band
+POST {{host}}/api/bands
 Authorization: Bearer {{adminLogin.response.body.$.accessToken}}
 Content-Type: application/json
 

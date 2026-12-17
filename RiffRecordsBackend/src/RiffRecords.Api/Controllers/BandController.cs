@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 namespace RiffRecords.Api.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("api/bands")]
     public class BandController : ControllerBase
     {
         private readonly IBandService _bandService;

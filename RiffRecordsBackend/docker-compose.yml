@@ -33,22 +33,25 @@ services:
       AdminSeed__Password: ${ADMIN_PASSWORD}
 
   web:
-    image: nginx:alpine
+    build:
+      context: ../RiffRecordsUI
+      args:
+        VITE_API_BASE_URL: http://localhost:5298
     depends_on:
       - api
     ports:
       - "5500:80"
-    volumes:
-      - ../RiffRecordsUI:/usr/share/nginx/html:ro
 
   admin:
-    image: nginx:alpine
+    build:
+      context: ../RiffRecordsAdmin
+      args:
+        VITE_API_BASE_URL: http://localhost:5298
+        VITE_STOREFRONT_URL: http://localhost:5500
     depends_on:
       - api
     ports:
       - "5501:80"
-    volumes:
-      - ../RiffRecordsAdmin:/usr/share/nginx/html:ro
 
 volumes:
   mssql-data:

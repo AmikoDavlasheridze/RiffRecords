@@ -12,7 +12,6 @@ using RiffRecords.Api.Middleware;
 using Serilog;
 using Serilog.Formatting.Compact;
 
-
 Log.Logger = new LoggerConfiguration()
     .WriteTo.Console()
     .CreateBootstrapLogger();

@@ -1,6 +1,6 @@
 # RiffRecords
 
-An online vinyl store for heavy and alternative records. A static HTML/CSS/JS storefront talks to an ASP.NET Core Web API built with Clean Architecture.
+An online vinyl store for heavy and alternative records. React + TypeScript storefront and admin console apps talk to an ASP.NET Core Web API built with Clean Architecture.
 
 ## Stack
 
@@ -8,8 +8,8 @@ An online vinyl store for heavy and alternative records. A static HTML/CSS/JS st
 |---|---|
 | API | .NET 10, ASP.NET Core Web API, EF Core, SQL Server |
 | Auth | JWT bearer tokens, `Admin` role, ASP.NET Core Identity password hasher (PBKDF2) |
-| Frontend | Vanilla HTML, CSS and JavaScript (no build step) |
-| Dev setup | Docker Compose: SQL Server 2022 + API + nginx for the frontend |
+| Frontend | React 19, TypeScript, Vite, React Router (`RiffRecordsUI` storefront + `RiffRecordsAdmin` console) |
+| Dev setup | Docker Compose: SQL Server 2022 + API + nginx SPA containers for storefront & admin |
 
 ## Repository layout
 
@@ -24,7 +24,8 @@ RiffRecords/
 │   ├── Dockerfile
 │   ├── docker-compose.yml
 │   └── .env.example
-└── RiffRecordsUI/                       storefront (index, shop, band details, band bio, cart, checkout)
+├── RiffRecordsUI/                       React + TypeScript storefront (home, shop, band details, bio, cart, checkout, orders)
+└── RiffRecordsAdmin/                    React + TypeScript admin console (overview, orders, bands, vinyls, tracks)
 ```
 
 Dependencies point inward: Domain has no dependencies, Application depends on Domain, Infrastructure implements Application's interfaces, and the API wires everything together. Repositories only stage changes; `IUnitOfWork.SaveChangesAsync` is the single commit point.
@@ -51,6 +52,7 @@ On startup the API applies migrations, seeds the catalog (6 bands, 18 albums wit
 | Service | URL |
 |---|---|
 | Storefront | http://localhost:5500 |
+| Admin Console | http://localhost:5501 |
 | API | http://localhost:5298 |
 | Swagger UI | http://localhost:5298/swagger |
 
@@ -76,7 +78,14 @@ dotnet ef database update --project src/RiffRecords.Infrastructure --startup-pro
 dotnet run --project src/RiffRecords.Api --launch-profile http
 ```
 
-The catalog is seeded automatically in Development. Serve `RiffRecordsUI/` on port 5500 (for example with VS Code Live Server); CORS allows `http://localhost:5500` and `http://127.0.0.1:5500`. The API address the frontend uses is set in `RiffRecordsUI/js/config.js`.
+The catalog is seeded automatically in Development. Run the React frontends locally on ports 5500 and 5501 (CORS allows `http://localhost:5500`, `http://127.0.0.1:5500`, `http://localhost:5501`, and `http://127.0.0.1:5501`):
+
+```bash
+cd RiffRecordsUI && npm install && npm run dev       # http://localhost:5500
+cd RiffRecordsAdmin && npm install && npm run dev    # http://localhost:5501
+```
+
+The API base URL defaults to `http://localhost:5298` and can be overridden with `VITE_API_BASE_URL` (and `VITE_STOREFRONT_URL` for admin) in `src/api/endpoints.ts`.
 
 `RiffRecords.Api.http` contains requests for every endpoint. It reads the admin credentials from user-secrets through `http-client.env.json`, so pick the `dev` environment in Visual Studio.
 
@@ -84,18 +93,18 @@ The catalog is seeded automatically in Development. Serve `RiffRecordsUI/` on po
 
 | Method | Route | Access |
 |---|---|---|
-| GET | `/api/band` | Public |
-| GET | `/api/band/{id}` | Public (bio, achievements, vinyls with tracklists) |
-| POST | `/api/band` | Admin |
-| PUT | `/api/band/{id}` | Admin |
-| DELETE | `/api/band/{id}` | Admin |
+| GET | `/api/bands` | Public |
+| GET | `/api/bands/{id}` | Public (bio, achievements, vinyls with tracklists) |
+| POST | `/api/bands` | Admin |
+| PUT | `/api/bands/{id}` | Admin |
+| DELETE | `/api/bands/{id}` | Admin |
 | GET | `/api/vinyls` | Public |
 | GET | `/api/vinyls/{id}` | Public |
 | POST | `/api/vinyls` | Admin |
 | POST | `/api/vinyls/{id}/increase-stock` | Admin |
-| POST | `/api/user/register` | Public |
-| POST | `/api/user/login` | Public (returns a JWT) |
-| GET | `/api/user/me` | Logged in |
+| POST | `/api/users/register` | Public |
+| POST | `/api/users/login` | Public (returns a JWT) |
+| GET | `/api/users/me` | Logged in |
 | GET | `/api/wishlist` | Logged in |
 | POST | `/api/wishlist` | Logged in |
 | DELETE | `/api/wishlist/{id}` | Logged in |

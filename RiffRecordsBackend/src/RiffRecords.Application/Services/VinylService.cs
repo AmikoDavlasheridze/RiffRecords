@@ -190,7 +190,7 @@ namespace RiffRecords.Application.Services
 
         public async Task SetFamousTrackAsync(int vinylId, int trackId, CancellationToken ct = default)
         {
-            await _unitOfWork.ExcuteInTransactionAsync(async token =>
+            await _unitOfWork.ExecuteInTransactionAsync(async token =>
             {
                 var vinyl = await _vinylRepository.GetByIdWithTracksAsync(vinylId, token)
                     ?? throw new NotFoundException($"Vinyl with id {vinylId} was not found");
