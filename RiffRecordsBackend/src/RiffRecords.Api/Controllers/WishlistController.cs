@@ -7,7 +7,7 @@ using RiffRecords.Application.Dtos;
 namespace RiffRecords.Api.Controllers
 {
     [ApiController]
-    [Route("api/[controller]")]
+    [Route("api/wishlist")]
     [Authorize]
     public class WishlistController : ControllerBase
     {

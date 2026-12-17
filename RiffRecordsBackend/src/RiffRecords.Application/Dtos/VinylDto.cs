@@ -1,4 +1,6 @@
-﻿namespace RiffRecords.Application.Dtos
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace RiffRecords.Application.Dtos
 {
     public record VinylDto(
         int VinylId,
@@ -12,25 +14,25 @@
     );
 
     public record CreateVinylDto(
-        string AlbumTitle,
-        decimal Price,
-        int ReleaseYear,
-        string Image,
-        int BandId,
-        int InitialStock,
-        string? Description = null,
-        string? Label = null,
-        int? RuntimeSeconds = null
+        [property: Required, MaxLength(200)] string AlbumTitle,
+        [property: Range(0, 100000)] decimal Price,
+        [property: Range(1900, 2100)] int ReleaseYear,
+        [property: Required, MaxLength(2048)] string Image,
+        [property: Range(1, int.MaxValue)] int BandId,
+        [property: Range(0, 100000)] int InitialStock,
+        [property: MaxLength(1000)] string? Description = null,
+        [property: MaxLength(100)] string? Label = null,
+        [property: Range(1, 36000)] int? RuntimeSeconds = null
     );
 
     public record UpdateVinylDto(
-        string AlbumTitle,
-        decimal Price,
-        int ReleaseYear,
-        string Image,
-        string? Description = null,
-        string? Label = null,
-        int? RuntimeSeconds = null
+        [property: Required, MaxLength(200)] string AlbumTitle,
+        [property: Range(0, 100000)] decimal Price,
+        [property: Range(1900, 2100)] int ReleaseYear,
+        [property: Required, MaxLength(2048)] string Image,
+        [property: MaxLength(1000)] string? Description = null,
+        [property: MaxLength(100)] string? Label = null,
+        [property: Range(1, 36000)] int? RuntimeSeconds = null
     );
 
     public record AdminTrackDto(
@@ -42,9 +44,9 @@
     );
 
     public record UpsertTrackDto(
-        int TrackNumber,
-        string Name,
-        int? DurationSeconds = null,
+        [property: Range(1, 999)] int TrackNumber,
+        [property: Required, MaxLength(100)] string Name,
+        [property: Range(1, 36000)] int? DurationSeconds = null,
         bool IsFamous = false
     );
 

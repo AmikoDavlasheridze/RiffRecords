@@ -203,7 +203,7 @@ Content-Type: application/json
   "city": "Tbilisi",
   "phone": "+995 555-12-34-56",
   "items": [
-    { "vinylId": 1, "quantity": 99999 }
+    { "vinylId": 1, "quantity": 99 }
   ]
 }
 

@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace RiffRecords.Application.Dtos
 {
@@ -40,12 +38,11 @@ namespace RiffRecords.Application.Dtos
     );
 
     public record CreateBandDto(
-        string Genre,
-        string BandName,
-        string BandPicture,
-        string? Bio = null,
-        string? History = null,
-        List<string>? Achievements = null
+    [property: Required, MaxLength(100)] string Genre,
+    [property: Required, MaxLength(256)] string BandName,
+    [property: Required, MaxLength(2048)] string BandPicture,
+    [property: MaxLength(2000)] string? Bio = null,
+    [property: MaxLength(20000)] string? History = null,
+    List<string>? Achievements = null
     );
-   
 }

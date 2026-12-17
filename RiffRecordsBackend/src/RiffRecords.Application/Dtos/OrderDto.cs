@@ -1,21 +1,18 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using System.ComponentModel.DataAnnotations;
 
 namespace RiffRecords.Application.Dtos
 {
-    // Client sends ONLY vinylId + quantity; price and title always come from the database.
     public record CreateOrderItemDto(
-        int VinylId,
-        int Quantity
+        [property: Range(1, int.MaxValue)] int VinylId,
+        [property: Range(1, 100)] int Quantity
     );
 
     public record CreateOrderDto(
-        string FullName,
-        string Address,
-        string City,
-        string Phone,
-        List<CreateOrderItemDto> Items
+        [property: Required, MaxLength(100)] string FullName,
+        [property: Required, MaxLength(200)] string Address,
+        [property: Required, MaxLength(100)] string City,
+        [property: Required, MaxLength(30)] string Phone,
+        [property: Required, MinLength(1)] List<CreateOrderItemDto> Items
     );
 
     public record OrderItemDto(
